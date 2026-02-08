@@ -1,0 +1,100 @@
+<project name="app" default="run" basedir=".">
+
+    <!-- Définition des répertoires -->
+    <property name="projet.sources.dir" value="src"/>
+    <property name="projet.bin.dir" value="build/bin"/>
+    <property name="projet.lib.dir" value="lib"/>
+    <property name="projet.doc.dir" value="docs"/>
+    <property name="projet.dist.dir" value="build/dist"/>
+
+   <!-- Définition du classpath -->
+    <path id="projet.classpath">
+        <fileset dir="${projet.lib.dir}">
+            <include name="*.jar"/>
+        </fileset>
+        <pathelement location="${projet.bin.dir}"/>
+        
+        <!-- Ajout du répertoire resources dans le classpath -->
+        <pathelement location="resources"/>
+    </path>
+
+    <!-- Initialisation : création des dossiers -->
+    <target name="init">
+        <echo message="Initialisation du projet"/>
+        <delete dir="${projet.bin.dir}"/>
+        <mkdir dir="${projet.bin.dir}"/>
+        <delete dir="${projet.doc.dir}"/>
+        <mkdir dir="${projet.doc.dir}"/>
+        <delete dir="${projet.dist.dir}"/>
+        <mkdir dir="${projet.dist.dir}"/>
+    </target>
+
+    <!-- Compilation du projet -->
+    <target name="compile" description="Compilation des classes" depends="init">
+        <javac srcdir="${projet.sources.dir}" destdir="${projet.bin.dir}" debug="on" optimize="off" deprecation="on" includeantruntime="false">
+            <classpath refid="projet.classpath"/>
+        </javac>
+    </target>
+
+    <!-- Exécution du programme principal -->
+    <target name="run" description="Exécution" depends="compile">
+        <java classname="apps.Lancer" fork="true" failonerror="true">
+        <!-- gameoflifeGUI.GameOfLifeApp -->
+            <classpath>
+                <pathelement location="${projet.bin.dir}"/>
+                <fileset dir="${projet.lib.dir}">
+                    <include name="*.jar"/>
+                </fileset>
+                
+                <!-- Ajout du répertoire resources au classpath lors de l'exécution -->
+                <pathelement location="resources"/>
+            </classpath>
+        </java>
+    </target>
+
+
+    <!-- Exécution des tests -->
+    <target name="test" depends="compile" description="Tests du projet">
+        <junit printsummary="true" haltonerror="no" haltonfailure="no" showoutput="true">
+            <classpath refid="projet.classpath"/>
+            <formatter type="plain"/>
+            <test fork="true" name="tests.TestCellule" outfile="TestCellule"/>
+            <test fork="true" name="tests.TestGeneratorGame" outfile="TestGeneratorGame"/>
+            <test fork="true" name="tests.TestGrid" outfile="TestGrid"/>
+            <test fork="true" name="tests.TestHashlife" outfile="TestHashlife"/>
+            <test fork="true" name="tests.TestNeighborhood" outfile="TestNeighborhood"/>
+            <test fork="true" name="tests.TestPosition" outfile="TestPosition"/>
+            <test fork="true" name="tests.TestRule" outfile="TestRule"/>
+        </junit>
+    </target>
+
+    <!-- Génération du fichier JAR -->
+    <target name="packaging" depends="compile">
+        <mkdir dir="${projet.bin.dir}/META-INF"/>
+        <mkdir dir="${projet.dist.dir}"/>
+        <manifest file="${projet.bin.dir}/META-INF/MANIFEST.MF">
+            <attribute name="Main-Class" value="gameoflife.Main"/>
+        </manifest>
+        <jar jarfile="${projet.dist.dir}/gameoflife.jar" basedir="${projet.bin.dir}" manifest="${projet.bin.dir}/META-INF/MANIFEST.MF">
+            <zipgroupfileset dir="${projet.lib.dir}" includes="*.jar"/>
+        </jar>
+    </target>
+
+    <!-- Génération de la Javadoc -->
+    <target name="javadoc" description="Génération de la documentation Java">
+        <javadoc sourcepath="${projet.sources.dir}" destdir="${projet.doc.dir}">
+            <fileset dir="${projet.sources.dir}" defaultexcludes="yes">
+                <include name="**/*.java"/>
+            </fileset>
+            <classpath refid="projet.classpath"/>
+        </javadoc>
+    </target>
+
+    <!-- Nettoyage des fichiers générés -->
+    <target name="clean" description="Nettoyage du projet">
+        <delete dir="${projet.bin.dir}"/>
+        <delete dir="${projet.doc.dir}"/>
+        <delete dir="${projet.dist.dir}"/>
+    </target>
+
+</project>

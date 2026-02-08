@@ -1,0 +1,40 @@
+
+========================== Bienvenue sur la page d’aide de l’application de jeu de la vie : ================================
+
+  Cette page a été créer pour vous aider à mieux comprendre les commandes et les fonctionnalités de notre application.
+
+  Comment commencer le jeu ?
+  Pour commencer le jeu , nous vous offrons la possibilité de choisir entre une simulation classique en cliquant sur le bouton « Classique » et une 
+  simulation plus rapide en cliquant sur le bouton « Hashlife »
+
+  Et utilisez les boutons de contrôles ?
+  « START »  pour lancer la simulation
+  « STOP » pour  d’arrêter la simulation 
+  « CONTROLS » pour cacher le panneau de contrôle
+  « EXPLANATION » pour avoir de l'aide sur l'utilisation de l'application
+  « CLEAR » pour vider le plateau du jeu ou reinitialiser
+  « + » : le bouton (+) permet de lancer une grille composée de deux parties, chacune paramétrable de manière personnalisée : vitesse, règles, voisinage, mode de jeu et mode 
+    d'initialisation (manuelle ou via un motif prédéfini).
+
+  Comment paramétrer une partie ?
+  La Box Speed : vous donne la possibilité d’accélérer ou de ralentir la simulation comme vous le souhaiter.
+
+  La Box Neighborhood : vous permet de sélectionner un type de voisin parmi les trois types disponible ‘’Le type Moore est définis par default ‘’
+
+  Les deux spiner : vous permet de choisir la taille de votre plateau de jeu , min(10 x 10)   max(50 x 50)
+
+  La Zone de texte « Set Rule » : on vous donne la possibilité de définir votre propre règles de jeu, pour cela vous devez saisir une chaine de caractère 
+  compatible a ce format : ‘ B-a,b/S-c,d’ (a ,b , c et  d ) sont des chiffres. (Règles de Conway sont définis par défaut)
+
+
+
+  Comment suivre l’évolution de la grille ?
+  Le nombre de génération atteint est affiché à cote de label Géneration .
+
+  Comment initialiser une grille ? 
+  Choix 1 : Remplissage manuelle en cliquant sur une cellule ( Cellule verte = vivante / cellule noire = morte)
+  Choix 2 : La Box Pattern  vous donne la possibilité de d’appliquer l’un des pattern préfinis ou une initialisation aléatoire le la grille  en choisissant le pattern « random »
+
+
+
+

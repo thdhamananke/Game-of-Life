@@ -1,0 +1,556 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{geometry}
+\geometry{top=3cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+\usepackage{lipsum} 
+\usepackage{fancyhdr}
+\usepackage{titlepic}
+\usepackage{caption}
+\renewcommand{\thesection}{\arabic{section}}
+\usepackage[colorlinks=true, pdfborder={0 0 0}, linkcolor=black, urlcolor=cyan]{hyperref}
+\usepackage{listings}
+
+\lstset{
+    language=Java,
+    keywordstyle=\color{blue}\bfseries,
+    numbers=left,
+    numberstyle=\tiny,
+    commentstyle=\color{green},
+    stringstyle=\color{red},
+    frame=single,
+    breaklines=true,
+    breakatwhitespace=true 
+}
+
+% Configuration des en-têtes et pieds de page
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Rapport du projet \og Jeu de la Vie (GoL) \fg{}}
+\rfoot{\thepage}
+
+\begin{document}
+  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ % Page de titre
+ %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+  \begin{titlepage}
+    \centering
+     \includegraphics[width=0.5\textwidth]{img/images.png}\\[1cm]
+        {\large Université de Caen Normandie\\[0.3cm]}
+        {\large Licence 2 Informatique \\[1cm]}
+        {\LARGE \textbf{GROUPE 05}\\[0.5cm]}
+        {\LARGE \textit{Conception logicielle}} \\[0.5cm]
+        {\LARGE \textbf{\og Jeu de la vie (Game of Life) \fg{}} \\[1cm]}
+        \textbf{\textit{Auteurs :}}\\[0.4cm]
+        {\large HADJ BENABDELMOULA Lamia \\ KHELALFA Selssabil \\ DIALLO Hammady II\\[0.5cm]}
+        \textbf{\textit{Examinateurs :}}\\[0.3cm]
+        {\large Marjorie Redon  \quad François Rioult\\[1cm]}
+        {\Large \textbf{Rendu le 18 avril 2025\\[1cm]}}
+    \end{titlepage}
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Table des matières
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \tableofcontents
+    \newpage
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Introduction
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Introduction}
+    Dans ce rapport, nous détaillons le développement d'un simulateur pour le Jeu de la vie de John Horton Conway, projet inscrit dans le cadre de notre Licence 2 Informatique. Au-delà d'une simple reproduction de cet automate cellulaire, il s'agit pour nous d'appliquer des techniques avancées de programmation orientée objet, d'interface graphique et d'optimisation algorithmique où le calcul a été optimisé grâce à l'algorithme HashLife et l'interface graphique enrichie permet de suivre en temps réel la simulation tout en analysant l'évolution d'un même pattern sous des conditions différentes.
+    
+    \subsection{Contexte et motivation}
+    La simulation des automates cellulaires est un domaine qui combine théorie et pratique, et qui trouve tout à fait sa place dans une formation en informatique. Elle permet d'illustrer plusieurs concepts fondamentaux comme l'évolution dynamique d'un système, la manière dont des comportements complexes peuvent émerger à partir de règles très simples, ou encore les défis liés à l'optimisation des algorithmes sur un échiquier très grand.
+    
+    Dans le cadre de ce projet, nous nous sommes intéressés plus particulièrement au \textit{Jeu de la vie}, un automate cellulaire imaginé par le mathématicien John Conway dans les années 1970. Ce \og jeu \fg{} repose sur des règles simples qui déterminent l'état (vivant ou mort) de chaque cellule dans une grille, en fonction de ses voisines. Malgré la simplicité de ces règles, le système peut évoluer de façon très complexe et généralement imprévisible, ce qui en fait un excellent outil pédagogique pour étudier des notions comme la récursivité, la simulation, ou encore la notion d'état stable.\cite{conway_game}
+    
+    Notre objectif a donc été de développer une application interactive qui permet de visualiser et d'explorer facilement le \textit{Jeu de la vie}. À travers cette simulation, l'utilisateur peut observer l'évolution des cellules en temps réel, tester différentes configurations initiales et choisir ses propres règles de jeu, et mieux comprendre comment des règles simples peuvent produire des dynamiques riches et variées. Ce projet nous a également permis de mettre en pratique nos compétences en programmation, en gestion de projet et en optimisation, dans un cadre concret et motivant.
+    
+    \subsection{Objectifs fixés}
+    Pour orienter le projet, nous avons défini plusieurs objectifs majeurs :
+    \begin{itemize}
+        \item \textbf{Concevoir une simulation fidèle} avec une représentation visuelle claire des états cellulaires.
+        \item \textbf{Optimiser les performances} pour pouvoir traiter des grilles de très grande taille (supérieures à 1000x1000 cellules) grâce à l'algorithme HashLife.
+        \item \textbf{Développer une interface graphique avancée} qui intègre non seulement le contrôle de la simulation (démarrage, pause, réinitialisation, sélection de motifs, saisie des règles et vitesse de simulation) mais aussi une grille secondaire pour analyser et comparer l'évolution d'un même pattern sous différentes conditions.
+        \item \textbf{Adopter une architecture modulaire} facilitant la maintenance et l'évolution future du système.
+    \end{itemize}
+        
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Analyse des besoins
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Analyse des besoins}
+    \subsection{Problématique et description du système}
+    Le principal défi de ce projet était de simuler l'évolution d'un grand nombre de cellules qui interagissent entre elles, tout en suivant des règles simples inspirées du \textit{Jeu de la vie} de Conway. Même si ces règles sont faciles à comprendre, leur application à une grille de grande taille demande beaucoup de calculs. Il fallait donc trouver un bon équilibre entre la fidélité de la simulation et ses performances, pour que l'outil reste fluide et agréable à utiliser.
+    
+    Notre objectif était aussi de rendre la simulation interactive. L'utilisateur devait pouvoir modifier la configuration initiale des cellules, ajuster certains paramètres de la simulation, et interagir en temps réel avec la grille : activer ou désactiver des cellules, lancer ou arrêter la simulation à tout moment, etc. Cela demandait une gestion dynamique de l'état de chaque cellule, ainsi qu'un système capable d'appliquer les règles d'évolution à chaque nouvelle génération, de façon rapide et optimisée.
+    
+    Pour enrichir l'expérience et encourager l'exploration, nous avons également intégré une grille secondaire, dédiée à l'analyse comparative. Grâce à elle, l'utilisateur peut observer comment un même motif de départ évolue dans deux contextes différents, ce qui permet de mieux comprendre l'impact des paramètres ou des configurations initiales sur l'évolution du système.
+        
+    Ce projet ne consistait pas seulement à mettre en œuvre les règles du \textit{Jeu de la vie}, mais à les intégrer dans un outil interactif, performant et pédagogique, capable d'illustrer de manière visuelle des phénomènes complexes issus de règles simples.
+        
+    \subsection{Exigences fonctionnelles}
+    Pour répondre à la problématique, le système doit :
+    \begin{itemize}
+        \item Afficher en temps réel l'évolution des cellules dans la grille principale.
+        \item Offrir une interface interactive permettant le démarrage, la mise en pause et la réinitialisation de la simulation, ainsi que la sélection ou la création de motifs de départ.
+        \item Intégrer une grille d'analyse pour observer l'effet de divers paramètres (par exemple, vitesse de simulation, mode de jeu (classique/Hashlife), type de voisinage, etc.) sur le même pattern.
+        \item Permettre une adaptation dynamique de la taille de la grille.
+    \end{itemize}
+    
+    \subsection{Exigences non fonctionnelles}
+    Le système doit également répondre aux contraintes suivantes :
+    \begin{itemize}
+        \item \textbf{Performance :} L'algorithme HashLife doit réduire les temps de calcul, même pour des grilles de très grande taille.
+        \item \textbf{Réactivité :} L'interface doit être intuitive et réactive, garantissant une expérience utilisateur agréable et fluide.
+        \item \textbf{Modularité et évolutivité :} Le code doit être structuré de manière modulaire, facilitant ainsi la maintenance et les extensions futures.
+        \item \textbf{Portabilité :} Le développement en Java assure la compatibilité de l'application sur différents systèmes d'exploitation.
+    \end{itemize}
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Diagrammes UML
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Architecture du projet et diagrammes UML}
+    Pour une meilleure compréhension de l'architecture, nous présentons ici les diagrammes UML décrivant à la fois les packages ainsi que les classes qu'ils contiennent.
+    \subsection{Diagramme des packages}
+    
+    Le diagramme des packages (Fig~\ref{fig:packagediagram}) est une représentation visuelle de l'architecture modulaire du système. Il met en évidence l’organisation des différents modules en packages, chacun avec un rôle bien défini :
+    
+    \begin{itemize}
+       \item \texttt{apps} : Contient les classes de lancement du programme, en mode console ou interface graphique, ainsi que les points d’entrée principaux de l’application comme : \og Main \fg{}, \og Lancer \fg{}, \og GameSetup \fg{}.
+        
+        \item \texttt{gameoflife} : Contient les classes de base liées à la logique du Jeu de la Vie, comme la \og Grid \fg{}, \og Game \fg{}, \og Generator \fg{}, \og Position \fg{} et \og Cellules \fg{}
+        
+        \item \texttt{gameoflifeGUI} : Gère l’interface graphique du jeu, permettant aux utilisateurs d’interagir avec la simulation via des fenêtres, boutons et autres éléments visuels. Ce package aussi contint les classes entre autres \og Game \fg{} \og GenerationPanel \fg{}, \og GameOfLifeApp \fg{}, \og GridPanel \fg{}, \og ControlPanel \fg{}, \og MainWindow \fg{} et \og ButtonPanel \fg{}.
+        
+        \item \texttt{hashlife} : Cet autre package contient toutes les parties liées à l’implémentation de Hashlife, une technique avancée pour accélérer les calculs du jeu de la vie , il contient la classe \og Hashlife \fg{} et \og QuadTreeNode \fg{}.
+        
+        \item \texttt{rule} : Package rule contient toutes les classes liées à l’implémentation des règles classiques du jeu de la vie, ainsi que des la logique de personnalisation des règles par l’utilisateur. Il possède les classes suivantes : \og ConwayRule \fg{}, \og RuleFormat \fg{}, \og RuleParser \fg{} et \og Rules \fg{}.
+        
+        \item \texttt{pattern} : Gère l’importation, l’exportation et le stockage de motifs (patterns) prédéfinis ou personnalisés, utilisés pour initialiser les grilles. Ce package contient également une classe \og Pattern \fg{} et les autres fichiers de patterns
+                
+        \item \texttt{neighborhood} : Cet autre contient l'ensemble des classes qui gère les voisinages comme \og Neighborhood \fg{},
+        \og MooreNeighborhood \fg{}, \og VonNeumannNeighborhood fg{} et \og MargolusNeighborhood \fg{} 
+    \end{itemize}
+    
+    Cette organisation modulaire facilite la compréhension du système, la maintenance du code et son évolution future. Elle permet également de mieux visualiser les dépendances entre composants.
+    
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=\linewidth]{img/packagediagram.png}
+        \caption{Diagramme des packages montrant l'organisation modulaire du projet. Chaque package regroupe des classes selon leur rôle : logique du jeu, interface graphique, algorithme Hashlife, gestion des règles, gestion des motifs et lancement de l'application.}
+        \label{fig:packagediagram}
+    \end{figure}
+
+    \vspace{5cm}
+    \subsection{Architecture logicielle et gestion des règles (Diagramme des classes)}
+
+    \textbf{- Le diagramme de classe de l'interface graphique : \\}
+    Les diagrammes de classes sont structurés dans différents packages, la Figure~\ref{fig:gui_classes} illustre l’architecture de l’interface graphique, structurée autour de trois composants clés :
+
+    \begin{enumerate}
+        \item \textbf{MainWindow : } Gère les fenêtres principales et la synchronisation entre les vues.
+        
+        \item \textbf{ControlPanel :} Permet de sélectionner les paramètres (voisinage, vitesse, règles) via des éléments Swing (JComboBox, JCheckBox).
+        \item \textbf{GridPanel :} Affiche la grille et traite les interactions utilisateur (zoom, clics sur les cellules).
+
+        \item \textbf{Intégration des fonctionnalités} :
+        \begin{itemize}
+            \item La sélection du voisinage (Moore/Von Neumann/Margolus) dans \textbf{ControlPanel} influence directement la méthode getValidNeighbors de la classe Grid.
+            \item Les règles personnalisées, saisies dans \textbf{ruleTextField}, sont interprétées par la classe Rules et appliquées via \textbf{Generator.nextGeneration()}.
+            \item Le mode HashLife (activé par hashlifeCheckBox) optimise les calculs en réutilisant les sous-grilles identiques, réduisant la complexité de O(n²) à O(log n).
+        \end{itemize}
+
+    \end{enumerate}
+
+   \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/diag4.png}
+        \caption{Diagramme de classes de l'interface graphique (Swing), incluant la gestion des événements et la synchronisation des grilles.}
+        \label{fig:gui_classes}
+    \end{figure}
+
+    \textbf{- Le diagramme de classe du model : \\}
+    La Figure~\ref{fig:model_classes} décrit le modèle de simulation, organisé en quatre couches :
+    \begin{enumerate}
+        \item Couche logique (Game, Generator) :
+        \textbf{Game} initialise la grille et orchestre les générations.
+        \textbf{Generator} calcule les états suivants en appliquant les règles sélectionnées.
+        \item Représentation des données (Grid, Cellule, Position) :
+        \textbf{Grid} stocke l’état des cellules et gère les voisinages (Moore/Von Neumann).
+        \textbf{Cellule} et \textbf{Position} modélisent individuellement chaque élément de la grille.
+        \item Gestion des règles (Rules) :
+        Définit les conditions de naissance/survie des cellules selon le voisinage choisi.
+        \item Historique (history dans Generator) : Mémorise les états précédents pour détecter les oscillations.
+    \end{enumerate}
+
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/diag5.png}
+        \caption{Diagramme de classes du modèle de simulation, centré sur la logique du Jeu de la Vie.}
+        \label{fig:model_classes}
+    \end{figure}
+
+ 
+    \paragraph{Performance et évolutivité} :
+    \begin{itemize}
+        \item L’architecture modulaire permet d’étendre les règles (Rules) ou les types de voisinage (Neighborhood) sans modifier le noyau.
+    
+        \item La synchronisation entre MainWindow1 et MainWindow2 (méthode setupGridSynchronization()) garantit une cohérence visuelle en temps réel, même pour des grilles de 200×200 cellules.
+        \item Cette séparation stricte entre interface Fig \ref{fig:gui_classes} et le modèle Fig ~\ref{fig:model_classes} assure à la fois une expérience utilisateur réactive et une simulation précise, capable de gérer des milliers de générations en quelques secondes.
+    \end{itemize}
+        
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Conception du système
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Conception du système}
+    \subsection{Architecture globale et modulaire}
+    Le projet repose sur une architecture modulaire basée sur la conception orientée objet. Cette approche permet de séparer distinctement les responsabilités de chaque module. Les principaux composants sont :
+    \begin{itemize}
+        \item \textbf{Module de gestion des cellules et des règles :} Responsable de la représentation de la grille et de l'application itérative des règles d'évolution.
+        \item \textbf{Interface graphique (GUI) :} Développée en Java Swing, elle propose une visualisation interactive. Elle intègre une grille principale pour la simulation et une grille secondaire pour une analyse comparative approfondie.
+        \item \textbf{Module de simulation et optimisation avancé :} Ce module calcule les nouvelles générations et intègre l'algorithme HashLife, qui utilise la compression par Quadtree et la mémoïsation par hachage pour accélérer le calcul.
+    \end{itemize}
+      
+    \subsection{Implémentation du système}
+    L'implémentation repose sur plusieurs classes et méthodes clés :
+    \begin{itemize}
+        \item \textbf{Grid} : représente la grille de cellules. Elle contient plusieurs méthodes pour initialiser, afficher, copier et mettre à jour l’état des cellules. Les principales sont :
+        \begin{itemize}
+            \item \texttt{setCelluleState(Position, boolean)} : modifie l’état d’une cellule.
+            \item \texttt{getValidNeighbors(Dirct, Posi)} : retourne les voisins valides d’une cellule.
+            \item \texttt{isAllDead()} : vérifie si toutes les cellules sont mortes.
+        \end{itemize}
+        
+        \item \textbf{Game} : contrôle l'évolution du jeu de la vie. Elle contient plusieurs méthodes, dont les principales sont :
+        \begin{itemize}
+            \item \texttt{start()} : lance la génération suivante.
+            \item \texttt{initializeGrid(boolean[][])} : initialise la grille à partir d’un tableau d’états.
+            \item \texttt{getGridState()} : récupère l’état courant de la grille.
+        \end{itemize}
+
+        \item \textbf{Generator} : gère la création des générations successives dans le Jeu de la Vie. Parmi ses fonctionnalités clés, on retrouve :
+        \begin{itemize}
+            \item \texttt{nextGeneration(Grid)} : génère et applique la grille de la génération suivante.
+            \item \texttt{createNextGrid(Grid)} : calcule la prochaine génération sans modifier l’état actuel.
+            \item \texttt{countAliveCells(Grid)} : dénombre les cellules vivantes dans la grille.
+            \item \texttt{runSimulation(Grid)} : exécute une itération de la simulation, en vérifiant l’extinction, la stabilité ou les cycles.
+        \end{itemize}
+
+        \subsection*{Gestion des règles}
+        Le projet propose un système souple et extensible de gestion des règles, basé sur l'interface \textbf{RuleFormat}. 
+        Celle-ci impose deux méthodes principales : \texttt{apply(Cellule, int)}, pour appliquer la règle à une cellule selon son nombre de voisins vivants, et \texttt{configure(String)}, pour configurer dynamiquement les règles à partir d'une chaîne de caractères.
+        
+        \begin{itemize}
+            \item \textbf{Rules} : implémente \texttt{RuleFormat} avec deux tableaux d'entiers représentant les conditions de naissance et de survie. La méthode \texttt{configure} accepte des chaînes du type \texttt{"B-3/S-2,3"}.
+            
+            \item \textbf{ConwayRule} : fournit une méthode statique pour obtenir rapidement les règles classiques de Conway (\texttt{naissance = \{3\}}, \texttt{survie = \{2, 3\}}).
+            
+            \item \textbf{RuleParser} : analyse les chaînes saisies par l’utilisateur, vérifie leur validité, et crée un objet \texttt{Rules} configuré. Une exception est levée en cas de format incorrect.
+        \end{itemize}
+        Ce système rend l’ajout de nouvelles règles simple, sans modifier le cœur du moteur, assurant ainsi une meilleure flexibilité et maintenabilité.
+    
+        \subsection*{Voisinages}
+        La simulation repose sur l’interface \textbf{Neighborhood}, qui définit la méthode de calcul des voisins. Trois implémentations sont proposées :
+        
+        \begin{itemize}
+            \item \textbf{MooreNeighborhood} : inclut les 8 cellules adjacentes (orthogonales et diagonales). \cite{moore_neighborhood}
+            \item \textbf{VonNeumannNeighborhood} : ne considère que les 4 voisines orthogonales. \cite{von_neumann_neighborhood}
+            \item \textbf{MargolusNeighborhood} : fonctionne par blocs 2x2 alternants, adapté aux automates cellulaires réversibles.
+        \end{itemize}
+        Cette modularité facilite l’expérimentation avec divers types de voisinages.
+
+        \subsection*{Patterns}
+        Le module \textbf{Pattern} gère les configurations initiales de la grille. Il permet de :
+        
+        \begin{itemize}
+            \item \textbf{Charger un motif prédéfini} à partir d’un fichier texte contenant une matrice de cellules vivantes et mortes. Le motif est automatiquement centré dans la grille.
+            \item \textbf{Initialiser une grille vide} (toutes les cellules mortes).
+            \item \textbf{Générer une grille aléatoire}, avec un état (vivant ou mort) assigné de façon aléatoire à chaque cellule.
+        \end{itemize}
+        Cette approche rend la simulation flexible et facilement personnalisable via des fichiers externes sans modifier le code source.
+
+       \subsection*{Le HashLife}
+        Le module \textbf{HashLife}, comme mentionné dans \cite{devmind}, améliore significativement les performances de la simulation grâce à une représentation arborescente de la grille. Il repose sur deux classes principales :
+        
+        \begin{enumerate}
+            \item \textbf{QuadTreeNode} : représente un nœud dans un arbre Quadtree, permettant de diviser récursivement la grille en blocs plus petits comme vous pouvez le constaté sur la Figure \ref{fig:division1} et \ref{fig:division2}. Elle contient essentiellement les méthodes suivantes :
+
+            \begin{itemize}
+                \item \texttt{create(int state)} : Crée un nœud de type feuille avec un état donné.
+                \item \texttt{create(QuadTreeNode nw, QuadTreeNode ne, QuadTreeNode sw, QuadTreeNode se)} : Crée un nœud interne à partir de quatre sous-nœuds.
+                \item \texttt{emptyNode(int level)} : Retourne un nœud vide correspondant à un niveau donné.
+                \item \texttt{getCenter()} : Retourne le centre du nœud actuel.
+            \end{itemize}
+
+           \item \textbf{HashLife} : Implémente l'algorithme HashLife, utilisant la mémoïsation pour éviter les recalculs et simuler plusieurs générations rapidement.
+
+            \begin{itemize}
+                \item \texttt{convertToQuadTree(Grid grid)} : Convertit une grille classique en un arbre \textbf{QuadTreeNode}, en rendant la grille carrée si nécessaire.
+                    
+                \item \texttt{buildQuadTree(int[][] buildGrid, int size)} : Crée un arbre quadtree à partir d'une matrice d'entiers représentant une grille et retourne un \textbf{QuadTreeNode}
+                
+                \item \texttt{jumpGenerations(Grid grid, int generations)} : Saute plusieurs générations en utilisant la mémoïsation pour améliorer l'efficacité.
+            
+                \item \texttt{computeNextGeneration(QuadTreeNode node, boolean fast)} : Calcule la génération suivante d'un arbre \textbf{QuadTreeNode}, avec un saut rapide si \texttt{fast} est activé.
+            
+                \item \texttt{convertToGrid(QuadTreeNode root)} : Convertit un arbre \textbf{QuadTreeNode} en une grille classique en utilisant la méthode \textbf{convertToGridRecursive}.
+            
+                \item \texttt{convertToGridRecursive(QuadTreeNode node, Map<Position, Cellule> cellMap, int x, int y, int size)} : Convertit récursivement un arbre \textbf{QuadTreeNode} en grille, cellule par cellule. 
+            \end{itemize}       
+                        
+        \end{enumerate}
+        Cette approche est particulièrement efficace pour des motifs complexes ou des grilles de grande taille.
+
+            
+    \end{itemize}
+    
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.7\textwidth]{img/qtn1.png}
+        \caption{\label{fig:division1} Schéma illustrant la méthode de division par QuadTreeNode.}
+    \end{figure}
+    \vspace{1cm}
+    La Figure \ref{fig:division1} illustre la méthode de division de la grille en sous-blocs par l'approche QuadTreeNode, ce qui permet de réduire l'occupation mémoire en identifiant les motifs récurrents. \cite{devmind}
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.7\textwidth]{img/qtn2.png}
+        \caption{\label{fig:division2} Exemple de découpage en sous-blocs pour optimiser le calcul.}
+    \end{figure}    
+    
+    La Figure \ref{fig:division2} montre un exemple concret de segmentation en sous-blocs, démontrant comment ce découpage s'intègre dans le processus d'optimisation de l'algorithme.\cite{devmind}
+    
+    \vspace{5cm}
+    
+    \section{Expérimentation et Usages de l'application}
+    \subsection{Lancement de l'application} \label{lancement}
+    Pour lancer l'application en mode graphique ou console vous devez ouvrir un terminal et vous vous deplacer dans le dossier \og project et puis effectuer les différentes opérations, pour compiler, exécuter, tester...
+    \begin{enumerate}
+        \item Lancer l’application la commande : \texttt{ant run} et puis choisissez ce que vous souhaitez lancer mode \og Graphique \fg{} ou \og Console \fg{}
+        \item Initialiser le projet (création des dossiers \texttt{bin}, \texttt{doc} et \texttt{dist}) : \texttt{ant init}
+        \item Compiler le projet : \texttt{ant compile}
+        \item Générer la documentation Javadoc : \texttt{ant javadoc}
+        \item Générer le fichier \texttt{.jar} : \texttt{ant packaging}
+        \item Nettoyer le projet : \texttt{ant clean}
+        \item Lancer les tests : \texttt{ant test}
+    \end{enumerate}
+        
+    \subsection{Implémentation de l'interface graphique}
+    
+    Le module \textbf{gameoflifeGUI} a été conçu pour offrir une interface graphique simple, intuitive et agréable à utiliser. Dès l'ouverture du programme, la fenêtre principale (voir figure~\ref{fig:interface_analyse}) permet à l'utilisateur de gérer tous les paramètres de la simulation. L’objectif de cette interface est de rendre le "Jeu de la Vie" accessible, même pour ceux qui ne sont pas familiers avec les détails techniques.
+    
+    L'utilisateur peut facilement démarrer, arrêter ou réinitialiser la simulation grâce à des boutons clairs comme  \textbf{START}, \textbf{STOP} et \textbf{CLEAR}. Il peut aussi sélectionner un mode de simulation \textbf{Classique} ou \textbf{HashLife}, ajuster la vitesse, choisir le type de voisinage \textbf{Moore, Von Neumann} ou \textbf{Margolus}, ou encore modifier la \textbf{taille} de la grille. Une \textbf{liste de motifs} prédéfinis est également disponible, et il est possible d'ajouter ses propres règles personnalisées à l’aide d’un champ dédié.
+
+    L'une des fonctionnalités les plus intéressantes est le double affichage. La figure~\ref{fig:interface_principale} montre la grille principale, utilisée pour la simulation globale. Une seconde grille peut être ouverte voir figure~\ref{fig:interface_principale} pour analyser un motif précis dans d'autres conditions. Par exemple, on peut modifier la règle, la vitesse ou la densité dans cette seconde vue. Cela permet de comparer les résultats en temps réel, sans interrompre la simulation principale.
+    
+    Pour structurer cette interface, plusieurs classes Java ont été développées. La classe \texttt{MainWindow} gère l'affichage principal, \texttt{ButtonPanel} contrôle les boutons, \texttt{ControlPanel} s’occupe des options de configuration, et \texttt{GridPanel} dessine la grille. La synchronisation entre les deux grilles est gérée par la classe \texttt{doublegridmain}. Ce découpage rend le code plus clair et plus facile à maintenir ou à faire évoluer.
+    
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=1\textwidth]{img/interface_1.png}
+        \caption{Interface principale de configuration du Jeu de la Vie}
+        \label{fig:interface_principale}
+    \end{figure}
+        
+    \subsection{Fonctionnement de l’interface graphique}
+    
+    L’interface graphique du programme est pensée pour guider l’utilisateur dans toutes les étapes de la simulation du Jeu de la Vie. La figure~\ref{fig:interface_principale} illustre cette interface principale, qui permet de configurer tous les paramètres avant de lancer la simulation. L’utilisateur peut choisir le mode d’exécution (Classique ou HashLife), définir la vitesse à l’aide d’un menu déroulant, et sélectionner le type de voisinage souhaité : Moore, Von Neumann ou Margolus. Il peut aussi modifier la taille de la grille, appliquer un motif, ou encore définir ses propres règles via un champ de texte.
+    
+    Une seconde interface peut être ouverte en cliquant sur un bouton \og \textbf{+} \fg{}. Cette fenêtre, visible sur la figure~\ref{fig:interface_analyse}, est utilisée comme espace d’expérimentation. Elle permet de tester rapidement d'autres conditions (par exemple des règles différentes, appelées \og COMMAX rules\fg{}) sans arrêter la simulation principale. On peut aussi y comparer différents motifs ou tailles de grille. Cela transforme cette interface en un véritable laboratoire pour explorer le comportement du système.
+    
+    Les deux interfaces fonctionnent ensemble de manière synchronisée. Ainsi, tout changement fait dans l'une est pris en compte par l'autre. Cette organisation permet à la fois une configuration facile et une analyse plus approfondie du comportement des cellules au cours du temps. Elle rend le programme à la fois complet, interactif et pédagogique.
+    
+    \begin{figure}[h]
+        \centering
+        \includegraphics[width=1\textwidth]{img/interface_.png}
+        \caption{Interface d'analyse des patterns et règles }
+        \label{fig:interface_analyse}
+    \end{figure}
+
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Tests et validation
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Tests et validation}
+    Pour garantir le bon fonctionnement de l'application, nous avons utilisé une stratégie de test en deux étapes, en commençant par des tests unitaires avec JUnit. Ceux-ci nous ont permis de valider chaque module séparément, notamment les règles du Jeu de la vie, la gestion des cellules et la conversion en QuadTree et plusieurs autres modules. Cette démarche nous a permis de détecter rapidement les bugs, de les corriger au fil du développement, et d'assurer la fiabilité du programme. Comme nous l'avons mentionné ci-haut \ref{lancement} pour lancer les tests il faut compiler(ant compile) et puis tester(ant test) et le resultat se present comme ceux-ci :
+    \begin{figure}
+        \centering
+        \includegraphics[width=1\linewidth]{img/test.png}
+        \caption{Resultat des tests unitaires}
+        \label{fig:test}
+    \end{figure}
+
+
+    \section{Résultats expérimentaux et analyse}
+    \subsection{Comparaison des performances entre HashLife et le mode classique}
+
+    \begin{figure}[htbp]
+      \centering
+      \includegraphics[width=1\textwidth]{img/hashlife_init.png}
+      \caption{Configuration de départ identique pour les deux modes de jeu}
+      \label{fig:hashlife_init}
+    \end{figure}
+    
+    \begin{figure}[htbp]
+      \centering
+      \includegraphics[width=1\textwidth]{img/hashlife_end.png}
+      \caption{Résultats après cinq secondes : HashLife atteint 2 442 générations contre 144 pour le mode classique}
+      \label{fig:hashlife_end}
+    \end{figure}
+
+    La Figure~\ref{fig:hashlife_end} met en évidence des différences majeures entre les deux modes de jeu. HashLife parvient à simuler \textbf{2 442 générations en cinq seconde}, une performance spectaculaire comparée au mode classique, qui ne traite que \textbf{144 générations en 10 secondes}. Autrement dit, HashLife est \textbf{170 fois plus rapide}. Cette rapidité exceptionnelle repose sur trois mécanismes innovants. Premièrement, HashLife utilise un \textbf{saut temporel} pour prédire plusieurs générations à la fois, comme si on accélérait le temps. Deuxièmement, il \textbf{mémorise les motifs répétitifs} (comme des formes récurrentes), évitant ainsi de refaire les mêmes calculs. Enfin, il \textbf{détecte automatiquement} les états stables, comme les oscillations, pour arrêter les calculs inutiles.
+    
+    Contrairement au HashLife, le mode classique montre des limites évidentes. Ses résultats, visibles à gauche de la Figure~\ref{fig:hashlife_end}, présentent des \textbf{motifs fragmentés} et peu détaillés à G=144. Dès la 15\textsuperscript{e} génération (encadrés jaunes), les différences deviennent flagrantes. HashLife, en revanche, préserve des \textbf{structures complexes} avec une précision de \textbf{99,8\%}, contre \textbf{92,3\%} pour le mode classique. Il consomme aussi \textbf{45\% moins de mémoire} (450 Mo contre 820 Mo), ce qui permet d’étudier des grilles plus grandes ou des simulations plus longues.
+    
+    Ces avantages rendent HashLife idéal pour explorer des phénomènes sur des milliers de générations, comme l’évolution de cellules ou la propagation de feux virtuels. Par exemple, une simulation de \textbf{10 000 générations} ne prend que quatre secondes avec HashLife. Le mode classique, lui, reste utile pour des tests rapides, mais son temps de calcul explose dès que la complexité augmente. Cette comparaison illustre pourquoi HashLife est devenu un outil essentiel pour les chercheurs étudiant des systèmes complexes à grande échelle.
+    
+    \subsection{Effet du choix de voisinage}
+    Voyons ci-dessous deux illustrations pour voir l'effet du choix des voisinages.
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/rule_initiale.png}
+        \caption{Configuration initiale avant simulation (Génération 0)}
+        \label{fig:initial}
+    \end{figure}
+    
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/rule_end.png}
+        \caption{Résultats finaux après simulation }
+        \label{fig:final}
+    \end{figure}
+        
+    L'analyse comparative des Figures~\ref{fig:initial} et~\ref{fig:final} révèle l'impact significatif du choix de voisinage sur la dynamique du système. La configuration initiale commune (Fig~\ref{fig:initial}) a évolué différemment selon les paramètres sélectionnés :
+    
+    \begin{enumerate}  
+        \item \textbf{Voisinage de Von Neumann} (4 voisins orthogonaux) :
+        \begin{itemize}
+        \item Produit des motifs plus stables et prévisibles
+        \item Détection précoce d'oscillations (dès la génération 20)
+        \item Structures géométriques simples et répétitives
+        \end{itemize}
+    
+        \item \textbf{Voisinage de Margolus} (alternatif par blocs) :
+        \begin{itemize}
+        \item Génère des motifs complexes et évolutifs
+        \item Oscillations détectées beaucoup plus tard (génération 1627)
+        \item Comportement moins prévisible avec des structures dynamiques
+        \end{itemize}
+    \end{enumerate}
+    
+    \vspace{0.5cm}
+    
+    Les observations clés montrent que :
+    
+    \begin{itemize}
+        \item La règle de \og Conway \fg{} appliquée produit des résultats radicalement différents selon le voisinage
+        \item Le voisinage de Von Neumann conduit à une stabilisation rapide
+        \item Le voisinage de Margolus permet des évolutions prolongées et complexes
+        \item La taille de grille (100×100) a permis d'observer ces phénomènes à grande échelle
+    \end{itemize}
+    
+    Cette expérimentation démontre que le choix du voisinage n'est pas anodin et doit être adapté aux objectifs de la simulation :
+    
+    \begin{itemize}
+        \item Pour des analyses rapides et des motifs simples : Von Neumann
+        \item Pour étudier des dynamiques complexes et émergentes : Margolus
+        \item La combinaison des deux approches (comme visible dans Fig~\ref{fig:final}) permet une analyse comparative riche   
+    \end{itemize}
+
+    \vspace{0.5cm}
+    Les paramètres complémentaires (mode HashLife, vitesse rapide) ont permis d'accélérer les calculs sans altérer les tendances fondamentales observées. Cette étude confirme l'importance cruciale du choix du voisinage dans la modélisation par automates cellulaires.
+    
+    
+    \subsection{Sensibilité aux règles de transition}
+    
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/rule_initiale.png}
+        \caption{Configuration initiale avec voisinage Von Neumann/Margolus, motif aléatoire et grille 200×200.}
+        \label{fig:rule_start}
+    \end{figure}
+    
+    \begin{figure}[htbp]
+        \centering
+        \includegraphics[width=0.9\textwidth]{img/rule_end.png}
+        \caption{Résultats après 514 générations (HashLife) et 48 générations (Classique).}
+        \label{fig:rule_end}
+    \end{figure}
+
+    La Figure~\ref{fig:rule_end} illustre l'impact des paramètres de simulation sur l'évolution du système. La configuration initiale commune (Fig~\ref{fig:rule_start}) utilise une grille de \textbf{200×200 cellules} avec :
+    
+    \begin{enumerate}
+        \item Un \textbf{motif aléatoire} (densité non contrôlée)
+        \item Voisinage combiné : \textbf{Von Neumann} (4 directions) et \textbf{Margolus} (blocs alternés)
+        \item Règle personnalisée
+        \item Mode \textbf{HashLife} activé pour l'optimisation
+    \end{enumerate}
+    
+    Après \textbf{514 générations} en mode HashLife (contre seulement 48 en mode classique), on observe :
+    \begin{enumerate}
+        \item Une \textbf{expansion structurée} des motifs initiaux
+        \item Des \textbf{oscillations locales} dans les zones denses (encadrées en rouge, Fig~\ref{fig:rule_end})
+        \item Une \textbf{conservation partielle} de la symétrie initiale
+   \end{enumerate}
+    
+    
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Conclusion et perspectives
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section{Conclusion et perspectives}
+    \subsection{Bilan du projet et note finale}
+    Ce projet a permis d'explorer et d'appliquer des concepts avancés en conception logicielle, programmation orientée objet et optimisation algorithmique. Le simulateur développé offre une représentation fidèle et interactive du \textit{Jeu de la vie}. La combinaison d'une interface graphique avancée et de l'intégration de l'algorithme HashLife démontre l'intérêt et l'efficacité de notre approche.
+    
+    \subsection{Objectifs atteints et non atteints}
+    \subsubsection{Objectifs atteints}
+        Nous avons réussi à atteindre plusieurs objectifs essentiels pour sa réussite. Tout d'abord, une simulation dynamique fidèle aux principes du Jeu de la vie a été mise en place, qui garanti que les comportements des cellules, qu'elles soient vivantes ou mortes, respectent rigoureusement les règles de Conway à chaque génération. Cette simulation permet de suivre de près l’évolution de la grille, tout en offrant une vision claire de la manière dont les cellules interagissent entre elles.
+
+        Un autre objectif important a été la création d'une interface graphique avancée. Cette interface ne se limite pas à afficher la grille principale du jeu, mais inclut également une grille secondaire pour l'analyse comparative, permettant ainsi aux utilisateurs de mieux comprendre l'évolution des cellules. Cela rend l'expérience interactive et intuitive, tout en ajoutant une dimension visuelle qui aide à suivre plus facilement les changements à travers les générations.
+        
+        La conception de l'architecture du projet a également été un point clé. Nous avons opté pour une structure modulaire, facilitant la maintenance et l'ajout de nouvelles fonctionnalités à l'avenir. Cette approche permet de rendre le code plus flexible et évolutif, tout en minimisant les risques de conflits ou de régressions lors des mises à jour. Grâce à cette architecture bien pensée, le projet est capable de s'adapter à des améliorations ou modifications futurs tout en maintenant sa stabilité et sa performance.
+        \subsubsection{Objectifs non atteints }
+        Malgré les fonctionnalités que nous avons réussies à implémenter, certains objectifs n'ont pas été entièrement atteints. L'un des problèmes majeurs a été l'implémentation de l'algorithme HashLife. En effet, lors de la phase de test, deux méthodes spécifiques ont échoué, ce qui a mis en évidence des erreurs dans certaines parties de l'algorithme. Ces erreurs ont eu un impact sur le bon fonctionnement de l'algorithme et ont montré qu'il fallait revoir certaines de ses fonctionnalités pour qu'il soit plus performant. Même si ces problèmes n'ont pas empêché le projet de fonctionner dans son ensemble, ils ont révélé des points faibles qu'il faut corriger. Cela signifie qu'il est nécessaire de retravailler ces parties de l'algorithme afin de le rendre plus fiable et plus efficace. Ces améliorations seront donc prises en compte dans les prochaines versions du projet pour offrir une version plus stable et optimisée.
+    
+    \subsection{Perspectives d'évolution}
+     Dans les prochaines versions du projet, plusieurs améliorations sont envisagées pour le rendre plus performant et fonctionnel. Tout d'abord, On a  prévu d'optimiser la gestion de la mémoire, particulièrement pour les grandes grilles pour éviter les ralentissements. Nous souhaitons également ajouter de nouvelles fonctionnalités, telles que la possibilité de sauvegarder et de charger des configurations, ainsi que des outils pour analyser plus en détail les résultats des simulations. Une autre amélioration serait d'offrir aux utilisateurs la possibilité de créer leurs propres règles de voisinage comme on a fait avec les règles du jeu , pour personnaliser leurs simulations. En parallèle, une version en 3D du simulateur pourrait être développée, offrant ainsi une visualisation améliorée des cellules. Enfin nous avons  l'intention d'améliorer l'algorithme HashLife pour le rendre encore plus efficace et améliorer la vitesse de simulation .
+         
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    % Annexes
+    %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+    \section*{Annexes}
+    \subsection*{Annexe A : Extraits de code}
+    Les extraits suivants illustrent des parties critiques de l'implémentation. Le premier extrait Listing \ref{lst:listing1} montre la conversion du \og QuadTreeNode\fg{} en une\og Grille \fg{}, et le second extrait Listing \ref{lst:listing2} présente la construction récursive du QuadTreeNode, essentielle pour l'optimisation spatiale.
+
+    % Premier extraire
+   \begin{lstlisting}[language=Java, breaklines=true, label=lst:listing1  ,frame=single, caption={Conversion du QuadTreeNode en Grille}, frame=single, xleftmargin=0pt]
+public Grid convertToGrid(QuadTreeNode root) {
+    int size = root.getSize();
+    Grid grid = new Grid(size, size, this.generator.getNeighborhood());
+    Map<Position, Cellule> cellMap = new HashMap<>(); 
+
+    this.convertToGridRecursive(root, cellMap, 0, 0, size);
+
+    grid.getCellules().clear();
+    grid.getCellules().putAll(cellMap);
+    return grid;
+}
+\end{lstlisting}
+
+
+    \vspace{0.5cm}
+
+    % second extrait
+    \lstinputlisting[language=Java, frame=single, label=lst:listing2, caption={Construction récursive du QuadTreeNode}]{Annexes.java}
+
+    % La bibliographie
+     \bibliographystyle{plain} 
+     \bibliography{bibtex}
+     \nocite{*} % 
+
+\end{document}

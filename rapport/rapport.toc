@@ -1,0 +1,30 @@
+\babel@toc {french}{}\relax 
+\contentsline {section}{\numberline {1}Introduction}{2}{section.0.1}%
+\contentsline {subsection}{\numberline {1.1}Contexte et motivation}{2}{subsection.0.1.1}%
+\contentsline {subsection}{\numberline {1.2}Objectifs fixés}{2}{subsection.0.1.2}%
+\contentsline {section}{\numberline {2}Analyse des besoins}{3}{section.0.2}%
+\contentsline {subsection}{\numberline {2.1}Problématique et description du système}{3}{subsection.0.2.1}%
+\contentsline {subsection}{\numberline {2.2}Exigences fonctionnelles}{3}{subsection.0.2.2}%
+\contentsline {subsection}{\numberline {2.3}Exigences non fonctionnelles}{3}{subsection.0.2.3}%
+\contentsline {section}{\numberline {3}Architecture du projet et diagrammes UML}{4}{section.0.3}%
+\contentsline {subsection}{\numberline {3.1}Diagramme des packages}{4}{subsection.0.3.1}%
+\contentsline {subsection}{\numberline {3.2}Architecture logicielle et gestion des règles (Diagramme des classes)}{5}{subsection.0.3.2}%
+\contentsline {paragraph}{Performance et évolutivité}{8}{section*.5}%
+\contentsline {section}{\numberline {4}Conception du système}{8}{section.0.4}%
+\contentsline {subsection}{\numberline {4.1}Architecture globale et modulaire}{8}{subsection.0.4.1}%
+\contentsline {subsection}{\numberline {4.2}Implémentation du système}{8}{subsection.0.4.2}%
+\contentsline {section}{\numberline {5}Expérimentation et Usages de l'application}{12}{section.0.5}%
+\contentsline {subsection}{\numberline {5.1}Lancement de l'application}{12}{subsection.0.5.1}%
+\contentsline {subsection}{\numberline {5.2}Implémentation de l'interface graphique}{12}{subsection.0.5.2}%
+\contentsline {subsection}{\numberline {5.3}Fonctionnement de l’interface graphique}{12}{subsection.0.5.3}%
+\contentsline {section}{\numberline {6}Tests et validation}{13}{section.0.6}%
+\contentsline {section}{\numberline {7}Résultats expérimentaux et analyse}{14}{section.0.7}%
+\contentsline {subsection}{\numberline {7.1}Comparaison des performances entre HashLife et le mode classique}{14}{subsection.0.7.1}%
+\contentsline {subsection}{\numberline {7.2}Effet du choix de voisinage}{16}{subsection.0.7.2}%
+\contentsline {subsection}{\numberline {7.3}Sensibilité aux règles de transition}{18}{subsection.0.7.3}%
+\contentsline {section}{\numberline {8}Conclusion et perspectives}{19}{section.0.8}%
+\contentsline {subsection}{\numberline {8.1}Bilan du projet et note finale}{19}{subsection.0.8.1}%
+\contentsline {subsection}{\numberline {8.2}Objectifs atteints et non atteints}{19}{subsection.0.8.2}%
+\contentsline {subsubsection}{Objectifs atteints}{19}{section*.21}%
+\contentsline {subsubsection}{Objectifs non atteints }{20}{section*.22}%
+\contentsline {subsection}{\numberline {8.3}Perspectives d'évolution}{20}{subsection.0.8.3}%

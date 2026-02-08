@@ -1,0 +1,31 @@
+\begin{thebibliography}{1}
+
+\bibitem{conway_game}
+Elwyn~R. Berlekamp, John~H. Conway, and Richard~K. Guy.
+\newblock {\em Winning Ways for Your Mathematical Plays}.
+\newblock Academic Press, 1982.
+\newblock Chapitre dédié au Jeu de la Vie et à ses implications pédagogiques. Consulté le 17 avril 2025.
+
+\bibitem{gameoflife}
+John~Horton Conway.
+\newblock The game of life, 1970.
+\newblock Consulté le 15-04-2025.
+
+\bibitem{devmind}
+Dev-Mind.
+\newblock Explication de l'algorithme hashlife.
+\newblock \url{https://www.dev-mind.blog/hashlife/}, 2020.
+\newblock Mentionné dans les légendes des figures 1 et 2. Consulté le 10 avril 2025.
+
+\bibitem{moore_neighborhood}
+Edward~F. Moore.
+\newblock Machine models of self-reproduction.
+\newblock {\em Proceedings of Symposia in Applied Mathematics}, 14:17--33, 1962.
+\newblock Référence implicite au voisinage de Moore. Consulté le 12-02-2025.
+
+\bibitem{von_neumann_neighborhood}
+John von Neumann.
+\newblock Theory of self-reproducing automata, 1966.
+\newblock Référence implicite au voisinage de Von Neumann Consulté le 12-02-2025.
+
+\end{thebibliography}

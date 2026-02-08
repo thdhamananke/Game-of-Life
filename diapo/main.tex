@@ -1,0 +1,303 @@
+\documentclass[10pt]{beamer}
+\usetheme{Madrid}
+
+\usepackage{multicol}
+\usepackage{fontawesome5}
+\usepackage{appendixnumberbeamer}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{wrapfig} % pour l'image
+
+\title{\texttt{Projet du Groupe 5 : }\og Jeu de la vie (GoL)\fg{}}
+\author{
+    \textit{\textbf{Auteurs :}}\\
+    \textbf{HADJ BENABDELMOULA} Lamia\\
+    \textbf{KHELALFA} Selssabil\\
+    \textbf{DIALLO} Hammady II
+    \vspace{-0.6cm}
+}
+\date{\textit{\textbf{Présenté le :}} 24 avril 2025}
+
+% En-tête vide
+\setbeamertemplate{headline}{}
+
+% Pied de page personnalisé
+\setbeamertemplate{footline}{
+    \leavevmode%
+    \hbox{
+        \begin{beamercolorbox}[wd=0.9\textwidth,ht=3ex,dp=1.8ex,center]{title in head/foot}%
+            \color{black}\bfseries\textcolor{white}{Jeu de la vie / Game of Life (GoL)}
+        \end{beamercolorbox}%
+        \begin{beamercolorbox}[wd=0.1\textwidth,ht=3ex,dp=1.8ex,center]{date in head/foot}%
+            \color{white}\bfseries\textcolor{white}{\insertframenumber{}/\inserttotalframenumber}
+        \end{beamercolorbox}
+    }
+    \vskip0pt%
+}
+
+\begin{document}
+    \begin{frame}
+        \begin{center}
+            \includegraphics[width=0.3\linewidth]{images/logo.png} \\
+            \Large \textbf{Université de Caen Normandie} \\
+            \texttt{Licence 2 Informatique}
+        \end{center}
+        \vspace{-0.3cm}
+        \titlepage
+    \end{frame}
+
+    %====================== INTRODUCTION ======================
+    \begin{frame} {Introduction}
+        \begin{block}{\faHistory ~ Contexte historique (1970)}
+            \begin{minipage}[l]{0.69\textwidth}
+                \begin{itemize}
+                    \item Automate cellulaire \textbf{universel}
+                    \item Créé par John Horton Conway
+                    \item Règles simples $\rightarrow$ chaos organisé
+                    \item Impact significatif dans les domaines (Informatique,  mathématiques et de la modélisation des systèmes dynamiques)
+                \end{itemize}
+            \end{minipage}
+            \begin{minipage}[r]{0.30\textwidth}
+                \includegraphics[width=\linewidth]{images/conway.jpg}
+                \centering
+                {\footnotesize John Horton Conway} \cite{conway2020} 
+            \end{minipage}%
+            \hfill
+        \end{block}
+    \end{frame}
+    
+    %==============problématique===================
+    \begin{frame}{Problématique}
+        \begin{block}{Enjeux et défis}
+            \begin{itemize}
+                \item Concevoir une application permettant de visualiser un automate cellulaire générique configurable (nombre et type d'états, type de voisinage, règles, etc.).
+                \item Implémenter l’algorithme \textbf{HashLife} afin d’optimiser les performances du calcul des générations, notamment pour les grandes grilles.
+                \item Étendre le système aux automates cellulaires neuraux et/ou aux voisinages de \textit{Margolus}.
+            \end{itemize}
+        \end{block}
+    \end{frame}
+    
+    %====================== TRAVAIL D'ÉQUIPE ======================
+    \begin{frame}{Répartition des Rôles \faUsers}
+        \begin{block}{\faFemale\ \textbf{Lamia} }
+            \begin{itemize}
+                \item Structure de base
+            \end{itemize}
+        \end{block}
+    
+        \begin{block}{\faFemale\ \textbf{Selssabil}}
+            \begin{itemize}
+                \item Interface graphique 
+            \end{itemize}
+        \end{block}
+    
+        \begin{block}{\faMale\ \textbf{Hammady} }
+            \begin{itemize}
+                \item Optimisation \& Structures
+            \end{itemize}
+        \end{block}
+    
+        \vspace{0.3cm}
+        \begin{center}
+            \colorbox{lightgray!20}{\parbox{0.85\textwidth}{
+                \centering \footnotesize
+                \faHandshake \textit{Nous avons collaboré activement sur l’architecture générale, la revue de code, et les choix techniques clés.}
+            }}
+        \end{center}
+    \end{frame}
+    
+    %====================== OBJECTIFS ======================
+    \begin{frame}{Objectifs}
+        \begin{block}{\faBullseye ~ Nos ambitions}
+            \begin{itemize}
+                \item Simulation 1000x1000 cellules
+                \item \textbf{Comparaison temps réel} (Classique vs HashLife)
+                \item Interface réactive, intuitive et complète
+                \item Adopter une architecture modulaire
+            \end{itemize}
+        \end{block}
+        \begin{block}{\faCogs ~ Techniques}
+            \begin{itemize}
+                \item Optimisation mémoire (QuadTree , Hashlife)
+                \item \textbf{Parallélisation partielle}
+                \item Tests automatisés (85\% coverage)
+            \end{itemize}
+        \end{block} 
+    \end{frame}
+    
+    %====================== ARCHITECTURE ======================
+    \begin{frame}{Organisation Modulaire du Code \faSitemap}
+        \begin{block}{Philosophie de Conception}
+            \faLightbulbO\ \textbf{Une fonctionnalité = un package dédié} \\
+            Cette approche nous permet de :
+            \begin{itemize}
+                \item Maintenir une \textbf{séparation claire} entre :
+                \begin{itemize}
+                    \footnotesize
+                    \item Logique métier (\texttt{gameoflife})
+                    \item Affichage (\texttt{gameoflifeGUI})
+                    \item Algorithmes (\texttt{hashlife})
+                \end{itemize}
+                \item \textbf{Évoluer indépendamment} chaque composant
+                \item \textbf{Faciliter la collaboration} en équipe
+            \end{itemize}
+        \end{block}
+        \vspace{0.3cm}
+        \centering
+        \textit{\footnotesize (Diagramme détaillé à la diapositive suivante)}
+    \end{frame}
+        
+    
+    \begin{frame}{Outils utilisés}
+       \begin{block}{Technologies utilisées}
+            \begin{itemize}
+                \item Langage : Java 11 + Swing
+                \item CI : Git
+                \item Éditeurs : VS Code, IntelliJ
+                \item Navigateurs : Firefox, Chrome 
+                \item Applications : PlantUML
+            \end{itemize}
+        \end{block}
+    \end{frame}
+    
+    
+    \begin{frame}{Diagramme de Packages UML }
+        \centering
+        \includegraphics[width=1\linewidth]{images/diag2.png}
+        \footnotesize\textit{Figure : Diagramme de package.}
+    \end{frame}
+    
+    \begin{frame}{Exemple de règle de gestion}
+        \begin{center}
+            \includegraphics[width=0.4\linewidth]{images/exemple.png} \\[0.3cm]
+            \footnotesize\textit{Figure : Exemple de règle de gestion illustrée.}
+        \end{center}
+    \end{frame}
+    
+    
+    %====================== DÉTAILS TECHNIQUES =====================    
+    \begin{frame}{Composants Clés \faCube}
+        \begin{columns}[T]
+            \column{0.45\textwidth}
+            \begin{block}{Cœur du Système}
+                \begin{description}
+                    \item[\texttt{apps}] \footnotesize Point d'entrée (Main, Lancer)
+                    \item[\texttt{gameoflife}] \footnotesize Cellules, Grille, Simulation
+                    \item[\texttt{hashlife}] \footnotesize Optimisation via QuadTree et Hashlife
+                    \item[\texttt{tests}] \footnotesize Couverture à 85\%
+                \end{description}
+            \end{block}
+            
+            \column{0.45\textwidth}
+            \begin{block}{Extensions}
+                \begin{description}
+                    \item[\texttt{neighborhood}] \footnotesize Voisinages (Moore, Von Neumann, Margolus)
+                    \item[\texttt{rule}] \footnotesize Règles personnalisables
+                    \item[\texttt{pattern}] \footnotesize Motifs prédéfinis 
+                    \item[\texttt{util}] \footnotesize Outils d'aide pour l'utilisateur 
+                \end{description}
+            \end{block}
+        \end{columns}
+    
+        \begin{center}
+            \vspace{0.3cm}
+            \colorbox{blue!10}{
+                \parbox{0.7\textwidth}{
+                    \centering \small
+                    \faPuzzlePiece\ \textbf{Extensibilité} : Ajout possible de \\
+                    nouveaux voisinages/
+                }
+            }
+        \end{center}
+    \end{frame}
+
+  %======hashlife
+    \begin{frame}{Optimisation avec Hashlife}
+        \vspace{-0.5cm}
+        \begin{center}
+            \includegraphics[width=0.7\linewidth]{images/qtn2.png} \\
+            \vspace{0.2cm}
+            \footnotesize\textit{Illustration de l'utilisation du QuadTreeNode dans l'algorithme Hashlife} \cite{devmind}
+        \end{center}
+    \end{frame}
+
+    
+   %====================== DÉMONSTRATION ======================
+\begin{frame}{Démonstration du Logiciel \faPlayCircle}
+    \begin{block}{Vidéo de Démonstration}
+        \centering
+        \href{run:recording-final.mp4}{
+            \includegraphics[width=0.7\paperwidth]{images/start.jpg}
+        }
+        \vspace{0.2cm}
+
+        \begin{footnotesize}
+            \textcolor{blue}{\faInfoCircle\ Cliquez sur l’image pour lancer la vidéo (localement)} \\
+            \textcolor{gray}{Durée : 5 min 04 s}
+        \end{footnotesize}
+    \end{block}
+\end{frame}
+
+    %====================== AMÉLIORATIONS ======================
+    \begin{frame}{Perspectives et améliorations futures}
+        \begin{block}{Améliorations futures}
+            \begin{itemize}
+            \item \faCube ~ Développement d'une version 3D avec OpenGL
+            \item \faDatabase ~ Ajout d'un bouton \og Retour \fg{} pour afficher les états précédents
+            \item \faGithub ~ Publication en open source sur GitHub
+        \end{itemize}
+        \end{block}
+    \end{frame}
+    
+    %====================== CONCLUSION et REMERCIEMENT ======================
+    \begin{frame}{Conclusion et Remerciements}
+        \begin{block}{\faCheckCircle~ Bilan du projet}
+            \begin{itemize}
+                \item Code \textbf{modulaire} et \textbf{documenté}.
+                \item Base \textbf{extensible} pour des recherches futures.
+                \item Intégration de l’algorithme \textbf{HashLife}
+            \end{itemize}
+        \end{block}
+    
+        \vspace{0.4cm}
+        \begin{block}{\faThumbsUp~ Remerciements}
+            \vspace{1cm}
+            \centering
+            \Large \textbf{ Nous vous remercions pour votre attention et votre accompagnement tout au long de ce projet.}
+            \vspace{1cm}
+        \end{block}
+    \end{frame}
+    
+    \begin{frame}{\faQuestionCircle~ Espace d'échange}
+        \begin{columns}[c]
+            \column{0.33\textwidth}
+            \centering
+            \Huge \faExclamationCircle\\[0.2cm]
+            \Large \textbf{Critiques}
+    
+            \column{0.33\textwidth}
+            \centering
+            \Huge \faLightbulbO\\[0.2cm]
+            \Large \textbf{Suggestions}
+    
+            \column{0.33\textwidth}
+            \centering
+            \Huge \faQuestionCircle\\[0.2cm]
+            \Large \textbf{Questions ?}
+        \end{columns}
+    \end{frame}
+
+
+
+     % La bibliographie
+    \begin{frame}[allowframebreaks]
+        \frametitle{Bibliographie}
+        \bibliographystyle{plain}
+        \bibliography{bibtex}
+        \nocite{*}
+    \end{frame}
+
+\end{document}

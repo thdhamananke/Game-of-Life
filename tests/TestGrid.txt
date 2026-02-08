@@ -1,0 +1,21 @@
+Testsuite: tests.TestGrid
+Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0,032 sec
+------------- Standard Output ---------------
+Génération 0:
+Grille de Jeu de la Vie :
+.....
+..x..
+..x..
+..x..
+.....
+
+------------- ---------------- ---------------
+
+Testcase: testSetNeighborhood took 0,008 sec
+Testcase: testGridNextGeneration took 0,01 sec
+Testcase: testIsAllDead took 0 sec
+Testcase: testGetValidNeighbors took 0,001 sec
+Testcase: testNeighborhoodNotNull took 0 sec
+Testcase: testSetCelluleState took 0 sec
+Testcase: testIsValidPosition took 0 sec
+Testcase: testGridInitialization took 0 sec
